@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f5f0e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Dane Daily">
+<title>Dane Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --cream2: #ede8df;
+  --cream3: #e4ddd2;
+  --olive: #5c6b47;
+  --olive-light: #7a8a60;
+  --olive-pale: #e8ecdf;
+  --charcoal: #2c2c2c;
+  --warm-gray: #6b6560;
+  --warm-gray2: #9e9790;
+  --gold: #b8925a;
+  --gold-light: #d4aa78;
+  --blue-soft: #4a6fa5;
+  --blue-pale: #e0e8f4;
+  --green-soft: #4a7c59;
+  --orange-soft: #c4733a;
+  --orange-pale: #f4e8dc;
+  --card: #faf7f2;
+  --card-border: rgba(92,107,71,0.15);
+  --shadow: 0 2px 16px rgba(44,44,44,0.08);
+  --shadow-deep: 0 8px 32px rgba(44,44,44,0.12);
+  --r: 16px;
+  --r-sm: 10px;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:var(--cream); font-family:var(--sans); color:var(--charcoal); }
+
+/* ── APP SHELL ── */
+#app { display:flex; flex-direction:column; height:100dvh; max-width:430px; margin:0 auto; position:relative; }
+
+/* ── SCREENS ── */
+.screen { display:none; flex-direction:column; flex:1; overflow:hidden; }
+.screen.active { display:flex; }
+.scroll-body { flex:1; overflow-y:auto; padding:16px 16px 100px; -webkit-overflow-scrolling:touch; }
+.scroll-body::-webkit-scrollbar { display:none; }
+
+/* ── TOP BAR ── */
+.topbar { padding:52px 20px 12px; background:var(--cream); position:relative; }
+.topbar h1 { font-family:var(--serif); font-size:28px; font-weight:300; color:var(--charcoal); letter-spacing:0.5px; }
+.topbar p { font-size:12px; color:var(--warm-gray); margin-top:2px; font-weight:400; }
+.topbar-row { display:flex; justify-content:space-between; align-items:flex-end; }
+.date-badge { font-size:11px; color:var(--warm-gray2); background:var(--cream3); padding:4px 10px; border-radius:20px; }
+
+/* ── BOTTOM NAV ── */
+#bottom-nav { 
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px;
+  background:rgba(245,240,232,0.95); 
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--cream3);
+  padding:8px 0 env(safe-area-inset-bottom,12px);
+  z-index:999;
+}
+.nav-inner { display:flex; justify-content:space-around; align-items:center; }
+.nav-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 12px; cursor:pointer; border:none; background:none; transition:all 0.2s; }
+.nav-btn svg { width:22px; height:22px; transition:all 0.2s; }
+.nav-btn span { font-size:9px; font-weight:500; color:var(--warm-gray2); letter-spacing:0.5px; text-transform:uppercase; transition:all 0.2s; }
+.nav-btn.active svg { stroke:var(--olive); }
+.nav-btn.active span { color:var(--olive); }
+.nav-btn:not(.active) svg { stroke:var(--warm-gray2); }
+
+/* ── CARDS ── */
+.card { background:var(--card); border:1px solid var(--card-border); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+.card-title { font-family:var(--serif); font-size:18px; font-weight:600; color:var(--charcoal); margin-bottom:12px; }
+.card-subtitle { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--warm-gray2); margin-bottom:8px; font-weight:500; }
+
+/* ── BUTTONS ── */
+.btn-primary { width:100%; padding:14px; background:var(--olive); color:white; border:none; border-radius:var(--r-sm); font-family:var(--sans); font-size:15px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+.btn-primary:active { background:var(--olive-light); transform:scale(0.98); }
+.btn-secondary { padding:10px 18px; background:var(--olive-pale); color:var(--olive); border:none; border-radius:var(--r-sm); font-family:var(--sans); font-size:13px; font-weight:500; cursor:pointer; }
+.btn-sm { padding:7px 14px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-sm:active { transform:scale(0.95); }
+.btn-gold { background:var(--gold); color:white; }
+.btn-outline { background:none; border:1.5px solid var(--card-border); color:var(--warm-gray); }
+
+/* ── CHECKBOX ── */
+.check-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--cream3); cursor:pointer; }
+.check-row:last-child { border-bottom:none; }
+.check-row input[type=checkbox] { display:none; }
+.check-box { width:22px; height:22px; border-radius:6px; border:2px solid var(--cream3); background:white; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; }
+.check-box svg { width:12px; height:12px; stroke:white; opacity:0; transition:opacity 0.15s; }
+.check-row.done .check-box { background:var(--olive); border-color:var(--olive); }
+.check-row.done .check-box svg { opacity:1; }
+.check-row.done .check-label { text-decoration:line-through; color:var(--warm-gray2); }
+.check-label { font-size:14px; color:var(--charcoal); flex:1; }
+.check-meta { font-size:11px; color:var(--warm-gray2); }
+
+/* ── INPUTS ── */
+input, textarea, select {
+  width:100%; padding:12px 14px; border:1.5px solid var(--cream3);
+  border-radius:var(--r-sm); background:white; font-family:var(--sans);
+  font-size:14px; color:var(--charcoal); outline:none; transition:border-color 0.2s;
+  appearance:none; -webkit-appearance:none;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--olive); }
+textarea { resize:none; min-height:100px; line-height:1.6; }
+.field-label { font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--warm-gray2); margin-bottom:6px; font-weight:500; }
+.field-group { margin-bottom:14px; }
+.input-row { display:flex; gap:8px; }
+.input-row .field-group { flex:1; }
+
+/* ── PILL TAGS ── */
+.pill { display:inline-block; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:500; margin:3px; }
+.pill-olive { background:var(--olive-pale); color:var(--olive); }
+.pill-blue { background:var(--blue-pale); color:var(--blue-soft); }
+.pill-gold { background:#f4ead8; color:var(--gold); }
+.pill-orange { background:var(--orange-pale); color:var(--orange-soft); }
+
+/* ── PROGRESS BAR ── */
+.progress-bar { height:6px; background:var(--cream3); border-radius:3px; overflow:hidden; margin:8px 0; }
+.progress-fill { height:100%; border-radius:3px; background:var(--olive); transition:width 0.4s ease; }
+
+/* ── STAT BOX ── */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat-box { background:var(--card); border:1px solid var(--card-border); border-radius:var(--r-sm); padding:14px; text-align:center; }
+.stat-num { font-family:var(--serif); font-size:28px; font-weight:300; color:var(--charcoal); line-height:1; }
+.stat-label { font-size:10px; text-transform:uppercase; letter-spacing:0.8px; color:var(--warm-gray2); margin-top:4px; }
+
+/* ── MODAL ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(44,44,44,0.4); z-index:1000; align-items:flex-end; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal-sheet { background:var(--cream); border-radius:24px 24px 0 0; padding:24px 20px env(safe-area-inset-bottom,24px); width:100%; max-height:90dvh; overflow-y:auto; animation:slideUp 0.3s ease; }
+@keyframes slideUp { from { transform:translateY(60px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+.modal-handle { width:36px; height:4px; background:var(--cream3); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-family:var(--serif); font-size:22px; font-weight:600; margin-bottom:16px; }
+.modal-close { float:right; background:none; border:none; font-size:24px; color:var(--warm-gray2); cursor:pointer; line-height:1; }
+
+/* ── TOAST ── */
+#toast { position:fixed; top:60px; left:50%; transform:translateX(-50%) translateY(-80px); background:var(--charcoal); color:white; padding:10px 20px; border-radius:20px; font-size:13px; font-weight:500; z-index:2000; transition:transform 0.3s ease; white-space:nowrap; }
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ── SECTION DIVIDER ── */
+.section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.section-head h2 { font-family:var(--serif); font-size:20px; font-weight:600; }
+
+/* ── AGENDA ITEMS ── */
+.agenda-item { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--cream3); }
+.agenda-item:last-child { border-bottom:none; }
+.agenda-dot { width:10px; height:10px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.agenda-dot.pessoal { background:var(--green-soft); }
+.agenda-dot.profissional { background:var(--blue-soft); }
+.agenda-dot.importante { background:var(--orange-soft); }
+.agenda-time { font-size:11px; color:var(--warm-gray2); min-width:42px; }
+.agenda-info { flex:1; }
+.agenda-title { font-size:14px; font-weight:500; }
+.agenda-local { font-size:11px; color:var(--warm-gray2); }
+
+/* ── CALENDAR ── */
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-top:8px; }
+.cal-head { text-align:center; font-size:10px; color:var(--warm-gray2); padding:4px 0; font-weight:500; text-transform:uppercase; }
+.cal-day { text-align:center; padding:7px 2px; border-radius:8px; font-size:13px; cursor:pointer; transition:all 0.15s; position:relative; }
+.cal-day.today { background:var(--olive); color:white; font-weight:600; }
+.cal-day.has-event::after { content:''; width:4px; height:4px; border-radius:50%; background:var(--gold); position:absolute; bottom:2px; left:50%; transform:translateX(-50%); }
+.cal-day.other-month { color:var(--warm-gray2); opacity:0.4; }
+.cal-day:active { background:var(--cream3); }
+
+/* ── BIBLIA ── */
+.passagem-box { background:linear-gradient(135deg,#f0ede4,#e8e3d8); border-radius:var(--r); padding:20px; margin-bottom:14px; position:relative; overflow:hidden; }
+.passagem-box::before { content:'"'; font-family:var(--serif); font-size:120px; color:rgba(92,107,71,0.08); position:absolute; top:-20px; left:10px; line-height:1; }
+.passagem-ref { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--olive); font-weight:600; margin-bottom:8px; }
+.passagem-tema { font-family:var(--serif); font-size:22px; font-style:italic; color:var(--charcoal); margin-bottom:8px; line-height:1.3; }
+.passagem-texto { font-size:14px; line-height:1.7; color:var(--warm-gray); }
+.passagem-meta { display:flex; gap:8px; margin-top:12px; }
+
+/* ── SAUDE ── */
+.macro-bar { display:flex; gap:6px; margin-top:8px; }
+.macro-seg { height:8px; border-radius:4px; transition:width 0.4s; }
+
+/* ── METAS ── */
+.meta-item { border-radius:var(--r-sm); padding:14px; background:var(--card); border:1px solid var(--card-border); margin-bottom:10px; }
+.meta-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+.meta-nome { font-weight:500; font-size:15px; }
+.meta-prazo { font-size:11px; color:var(--warm-gray2); }
+.meta-pct { font-size:11px; font-weight:600; color:var(--olive); }
+
+/* ── HABITOS ── */
+.habit-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--cream3); }
+.habit-row:last-child { border-bottom:none; }
+.habit-name { font-size:13px; flex:1; }
+.habit-dots { display:flex; gap:5px; }
+.habit-dot { width:26px; height:26px; border-radius:6px; background:var(--cream3); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:600; color:var(--warm-gray2); cursor:pointer; transition:all 0.15s; flex-shrink:0; }
+.habit-dot.done { background:var(--olive); color:white; }
+.habit-streak { font-size:11px; color:var(--gold); font-weight:600; min-width:30px; text-align:right; }
+
+/* ── DIARIO ── */
+.diario-item { border-radius:var(--r-sm); padding:14px; background:var(--card); border:1px solid var(--card-border); margin-bottom:10px; }
+.diario-date { font-size:10px; color:var(--warm-gray2); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+.diario-text { font-size:14px; line-height:1.6; color:var(--charcoal); white-space:pre-wrap; }
+.diario-tags { margin-top:8px; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align:center; padding:40px 20px; }
+.empty-icon { font-size:40px; margin-bottom:12px; }
+.empty-text { font-family:var(--serif); font-size:18px; color:var(--warm-gray); font-style:italic; }
+.empty-sub { font-size:13px; color:var(--warm-gray2); margin-top:6px; }
+
+/* ── SPLASH ── */
+#splash { position:fixed; inset:0; background:var(--cream); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; transition:opacity 0.5s ease; }
+#splash.hide { opacity:0; pointer-events:none; }
+#splash h1 { font-family:var(--serif); font-size:42px; font-weight:300; color:var(--charcoal); }
+#splash p { font-size:13px; color:var(--warm-gray2); margin-top:8px; letter-spacing:2px; text-transform:uppercase; }
+#splash .leaf { font-size:48px; margin-bottom:16px; }
+
+/* ── RESPONSIVE SAFE AREA ── */
+.scroll-body { padding-top:16px; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="leaf">🌿</div>
+  <h1>Dane Daily</h1>
+  <p>seu planner pessoal</p>
+</div>
+
+<div id="toast"></div>
+
+<div id="app">
+
+  <!-- ══════════════ HOME ══════════════ -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>Dane Daily</h1>
+          <p id="home-greeting">Bom dia, Daniele ☀️</p>
+        </div>
+        <span class="date-badge" id="home-date"></span>
+      </div>
+    </div>
+    <div class="scroll-body">
+
+      <!-- Calendário compacto -->
+      <div class="card">
+        <div class="section-head">
+          <div class="card-subtitle" style="margin:0">Calendário</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button onclick="prevMonth()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--warm-gray)">‹</button>
+            <span id="cal-month" style="font-size:13px;font-weight:500;color:var(--charcoal)"></span>
+            <button onclick="nextMonth()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--warm-gray)">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <!-- Agenda de hoje -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Hoje</h2>
+          <button class="btn-sm btn-olive" style="background:var(--olive);color:white" onclick="openModal('modal-add-evento')">+ Evento</button>
+        </div>
+        <div id="agenda-hoje">
+          <div class="empty"><div class="empty-icon">📋</div><p class="empty-text">Nenhum compromisso</p><p class="empty-sub">Toque em + para adicionar</p></div>
+        </div>
+      </div>
+
+      <!-- Prioridade do dia -->
+      <div class="card" style="background:linear-gradient(135deg,var(--olive-pale),#dce5cf)">
+        <div class="card-subtitle">Prioridade do dia</div>
+        <input id="prioridade-input" type="text" placeholder="Em que vou focar hoje..." style="background:rgba(255,255,255,0.6);border-color:transparent" oninput="salvarPrioridade()">
+      </div>
+
+      <!-- Botão Bíblia -->
+      <div class="card" style="background:linear-gradient(135deg,#ede8df,#e0d9cc);cursor:pointer" onclick="goTo('biblia')">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="font-size:32px">📖</div>
+          <div style="flex:1">
+            <div class="card-subtitle" style="margin-bottom:2px">Estudo bíblico</div>
+            <div style="font-family:var(--serif);font-size:17px;font-weight:600" id="home-biblia-ref">Toque para começar</div>
+            <div style="font-size:12px;color:var(--warm-gray2);margin-top:2px">30 minutos · tema do dia</div>
+          </div>
+          <div id="home-biblia-check" style="font-size:24px">→</div>
+        </div>
+      </div>
+
+      <!-- Check do dia -->
+      <div class="card">
+        <h2 class="card-title">Check diário</h2>
+        <div id="check-lista">
+          <!-- preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Resumo rápido -->
+      <div class="card">
+        <h2 class="card-title">Resumo de hoje</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-cal">—</div>
+            <div class="stat-label">Calorias</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-passos">—</div>
+            <div class="stat-label">Passos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-peso">—</div>
+            <div class="stat-label">Peso (kg)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-agua">—</div>
+            <div class="stat-label">Água (ml)</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="card-subtitle">Hábitos concluídos hoje</div>
+          <div class="progress-bar"><div class="progress-fill" id="habitos-progress"></div></div>
+          <div id="habitos-pct" style="font-size:12px;color:var(--warm-gray2)">0%</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ BÍBLIA ══════════════ -->
+  <div class="screen" id="screen-biblia">
+    <div class="topbar">
+      <h1>Bíblia</h1>
+      <p>Plano temático · 30 min por dia</p>
+    </div>
+    <div class="scroll-body">
+
+      <!-- Passagem do dia -->
+      <div id="passagem-container"></div>
+
+      <!-- Ação -->
+      <div id="biblia-form-area"></div>
+
+      <!-- Temas -->
+      <div class="card" style="margin-top:4px">
+        <div class="section-head">
+          <h2>Explorar temas</h2>
+        </div>
+        <div id="temas-lista" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+
+      <!-- Histórico espiritual -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Histórico</h2>
+          <button class="btn-sm btn-outline" onclick="toggleHistoricoBiblia()">Ver</button>
+        </div>
+        <div id="historico-biblia" style="display:none"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ SAÚDE ══════════════ -->
+  <div class="screen" id="screen-saude">
+    <div class="topbar">
+      <h1>Saúde</h1>
+      <p>Acompanhamento diário</p>
+    </div>
+    <div class="scroll-body">
+
+      <!-- Dados fixos -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Meu perfil</h2>
+          <button class="btn-sm btn-outline" onclick="openModal('modal-perfil')">Editar</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num" id="p-altura">—</div><div class="stat-label">Altura (cm)</div></div>
+          <div class="stat-box"><div class="stat-num" id="p-peso-atual">—</div><div class="stat-label">Peso atual</div></div>
+          <div class="stat-box"><div class="stat-num" id="p-peso-meta">—</div><div class="stat-label">Peso meta</div></div>
+          <div class="stat-box"><div class="stat-num" id="p-get">—</div><div class="stat-label">GET (kcal)</div></div>
+        </div>
+        <div id="imc-area" style="margin-top:10px"></div>
+      </div>
+
+      <!-- Registro diário -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Registro de hoje</h2>
+          <span class="date-badge" id="saude-date"></span>
+        </div>
+        <div class="input-row">
+          <div class="field-group">
+            <div class="field-label">Calorias (kcal)</div>
+            <input type="number" id="s-calorias" placeholder="0" oninput="salvarSaude()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Proteína (g)</div>
+            <input type="number" id="s-proteina" placeholder="0" oninput="salvarSaude()">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field-group">
+            <div class="field-label">Água (ml)</div>
+            <input type="number" id="s-agua" placeholder="0" oninput="salvarSaude()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Passos</div>
+            <input type="number" id="s-passos" placeholder="0" oninput="salvarSaude()">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field-group">
+            <div class="field-label">Peso hoje (kg)</div>
+            <input type="number" step="0.1" id="s-peso" placeholder="0.0" oninput="salvarSaude()">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Sono (h)</div>
+            <input type="number" step="0.5" id="s-sono" placeholder="0" oninput="salvarSaude()">
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Humor</div>
+          <div style="display:flex;gap:10px;margin-top:4px" id="humor-row">
+            <button class="btn-sm" data-humor="😄" onclick="setHumor('😄',this)" style="font-size:22px;background:none;border:2px solid var(--cream3);border-radius:10px;padding:6px 10px">😄</button>
+            <button class="btn-sm" data-humor="🙂" onclick="setHumor('🙂',this)" style="font-size:22px;background:none;border:2px solid var(--cream3);border-radius:10px;padding:6px 10px">🙂</button>
+            <button class="btn-sm" data-humor="😐" onclick="setHumor('😐',this)" style="font-size:22px;background:none;border:2px solid var(--cream3);border-radius:10px;padding:6px 10px">😐</button>
+            <button class="btn-sm" data-humor="😔" onclick="setHumor('😔',this)" style="font-size:22px;background:none;border:2px solid var(--cream3);border-radius:10px;padding:6px 10px">😔</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Treino</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="treino-checks">
+            <label class="check-row" style="border:none;padding:6px 12px;background:var(--cream);border-radius:20px;margin:0">
+              <div class="check-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="check-label" style="font-size:12px">Musculação</span>
+            </label>
+            <label class="check-row" style="border:none;padding:6px 12px;background:var(--cream);border-radius:20px;margin:0">
+              <div class="check-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="check-label" style="font-size:12px">Cardio</span>
+            </label>
+            <label class="check-row" style="border:none;padding:6px 12px;background:var(--cream);border-radius:20px;margin:0">
+              <div class="check-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+              <span class="check-label" style="font-size:12px">Mobilidade</span>
+            </label>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Observações</div>
+          <textarea id="s-obs" placeholder="Anotações livres..." rows="3" oninput="salvarSaude()"></textarea>
+        </div>
+
+        <!-- Déficit/superávit -->
+        <div id="deficit-box" style="margin-top:8px;padding:12px;background:var(--cream);border-radius:var(--r-sm);text-align:center"></div>
+      </div>
+
+      <!-- Histórico de peso -->
+      <div class="card">
+        <h2 class="card-title">Evolução do peso</h2>
+        <div id="peso-historico"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ METAS ══════════════ -->
+  <div class="screen" id="screen-metas">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>Metas</h1>
+          <p>Objetivos e progresso</p>
+        </div>
+        <button class="btn-sm btn-gold" onclick="openModal('modal-add-meta')">+ Meta</button>
+      </div>
+    </div>
+    <div class="scroll-body" id="metas-lista">
+      <!-- preenchido via JS -->
+    </div>
+  </div>
+
+  <!-- ══════════════ DIÁRIO ══════════════ -->
+  <div class="screen" id="screen-diario">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>Diário</h1>
+          <p>Pensamentos & anotações</p>
+        </div>
+        <button class="btn-sm btn-gold" onclick="openModal('modal-add-diario')">+ Nota</button>
+      </div>
+    </div>
+    <div class="scroll-body" id="diario-lista">
+      <!-- preenchido via JS -->
+    </div>
+  </div>
+
+  <!-- ══════════════ HÁBITOS ══════════════ -->
+  <div class="screen" id="screen-habitos">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>Hábitos</h1>
+          <p>Consistência semanal</p>
+        </div>
+        <button class="btn-sm btn-gold" onclick="openModal('modal-add-habito')">+ Hábito</button>
+      </div>
+    </div>
+    <div class="scroll-body">
+      <div class="card">
+        <div id="semana-labels" style="display:flex;justify-content:space-between;margin-bottom:8px"></div>
+        <div id="habitos-lista"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Streak 🔥</h2>
+        <div id="streak-lista"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ NAV ══════════════ -->
+  <nav id="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" onclick="goTo('home')" id="nav-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        <span>Hoje</span>
+      </button>
+      <button class="nav-btn" onclick="goTo('biblia')" id="nav-biblia">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        <span>Bíblia</span>
+      </button>
+      <button class="nav-btn" onclick="goTo('saude')" id="nav-saude">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        <span>Saúde</span>
+      </button>
+      <button class="nav-btn" onclick="goTo('metas')" id="nav-metas">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Metas</span>
+      </button>
+      <button class="nav-btn" onclick="goTo('diario')" id="nav-diario">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+        <span>Diário</span>
+      </button>
+      <button class="nav-btn" onclick="goTo('habitos')" id="nav-habitos">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>Hábitos</span>
+      </button>
+    </div>
+  </nav>
+
+</div><!-- /#app -->
+
+<!-- ══════════════ MODAIS ══════════════ -->
+
+<!-- Add Evento -->
+<div class="modal-overlay" id="modal-add-evento" onclick="closeModalOutside(event,'modal-add-evento')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-add-evento')">×</button>
+    <h2 class="modal-title">Novo compromisso</h2>
+    <div class="field-group"><div class="field-label">Título</div><input type="text" id="ev-titulo" placeholder="Ex: Médico, Reunião..."></div>
+    <div class="input-row">
+      <div class="field-group"><div class="field-label">Data</div><input type="date" id="ev-data"></div>
+      <div class="field-group"><div class="field-label">Hora</div><input type="time" id="ev-hora"></div>
+    </div>
+    <div class="field-group"><div class="field-label">Tipo</div>
+      <select id="ev-tipo">
+        <option value="pessoal">🟢 Pessoal</option>
+        <option value="profissional">🔵 Profissional</option>
+        <option value="importante">🟠 Importante</option>
+      </select>
+    </div>
+    <div class="field-group"><div class="field-label">Local (opcional)</div><input type="text" id="ev-local" placeholder="Onde?"></div>
+    <button class="btn-primary" onclick="salvarEvento()">Salvar compromisso</button>
+  </div>
+</div>
+
+<!-- Perfil Saúde -->
+<div class="modal-overlay" id="modal-perfil" onclick="closeModalOutside(event,'modal-perfil')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-perfil')">×</button>
+    <h2 class="modal-title">Meu perfil</h2>
+    <div class="input-row">
+      <div class="field-group"><div class="field-label">Altura (cm)</div><input type="number" id="pf-altura" placeholder="170"></div>
+      <div class="field-group"><div class="field-label">Peso inicial (kg)</div><input type="number" step="0.1" id="pf-peso-ini" placeholder="80"></div>
+    </div>
+    <div class="input-row">
+      <div class="field-group"><div class="field-label">Peso meta (kg)</div><input type="number" step="0.1" id="pf-peso-meta" placeholder="70"></div>
+      <div class="field-group"><div class="field-label">GET (kcal/dia)</div><input type="number" id="pf-get" placeholder="2000"></div>
+    </div>
+    <div class="field-group"><div class="field-label">Meta calórica diária</div><input type="number" id="pf-meta-cal" placeholder="1600"></div>
+    <button class="btn-primary" onclick="salvarPerfil()">Salvar perfil</button>
+  </div>
+</div>
+
+<!-- Reflexão Bíblia -->
+<div class="modal-overlay" id="modal-reflexao" onclick="closeModalOutside(event,'modal-reflexao')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-reflexao')">×</button>
+    <h2 class="modal-title" id="modal-reflexao-ref">Reflexão</h2>
+    <div class="field-group"><div class="field-label">O que entendi</div><textarea id="ref-entendi" rows="4" placeholder="Com minhas palavras..."></textarea></div>
+    <div class="field-group"><div class="field-label">Como aplico hoje</div><textarea id="ref-aplico" rows="3" placeholder="Aplicação prática..."></textarea></div>
+    <div class="field-group"><div class="field-label">Oração (opcional)</div><textarea id="ref-oracao" rows="3" placeholder="Sua oração..."></textarea></div>
+    <button class="btn-primary" onclick="salvarReflexao()">Salvar reflexão ✓</button>
+  </div>
+</div>
+
+<!-- Add Meta -->
+<div class="modal-overlay" id="modal-add-meta" onclick="closeModalOutside(event,'modal-add-meta')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-add-meta')">×</button>
+    <h2 class="modal-title" id="meta-modal-title">Nova meta</h2>
+    <input type="hidden" id="meta-edit-id">
+    <div class="field-group"><div class="field-label">Nome da meta</div><input type="text" id="meta-nome" placeholder="Ex: Ler 12 livros, Perder 10kg..."></div>
+    <div class="input-row">
+      <div class="field-group"><div class="field-label">Prazo</div><input type="date" id="meta-prazo"></div>
+      <div class="field-group"><div class="field-label">% concluída</div><input type="number" id="meta-pct" placeholder="0" min="0" max="100"></div>
+    </div>
+    <div class="field-group"><div class="field-label">Checklist (uma por linha)</div><textarea id="meta-checklist" rows="5" placeholder="• Definir nicho&#10;• Criar bio&#10;• 30 posts"></textarea></div>
+    <div class="field-group"><div class="field-label">Categoria</div>
+      <select id="meta-cat">
+        <option value="pessoal">Pessoal</option>
+        <option value="saude">Saúde & Físico</option>
+        <option value="espiritual">Espiritual</option>
+        <option value="profissional">Profissional</option>
+        <option value="financeiro">Financeiro</option>
+        <option value="outro">Outro</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="salvarMeta()">Salvar meta</button>
+  </div>
+</div>
+
+<!-- Add Diário -->
+<div class="modal-overlay" id="modal-add-diario" onclick="closeModalOutside(event,'modal-add-diario')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-add-diario')">×</button>
+    <h2 class="modal-title">Nova nota</h2>
+    <div class="field-group"><textarea id="diario-texto" rows="8" placeholder="O que você está pensando...&#10;&#10;Use #tags para organizar:&#10;#pessoal #trabalho #ideia #oracao #reuniao #meta"></textarea></div>
+    <button class="btn-primary" onclick="salvarDiario()">Salvar nota</button>
+  </div>
+</div>
+
+<!-- Add Hábito -->
+<div class="modal-overlay" id="modal-add-habito" onclick="closeModalOutside(event,'modal-add-habito')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-add-habito')">×</button>
+    <h2 class="modal-title">Novo hábito</h2>
+    <div class="field-group"><div class="field-label">Nome</div><input type="text" id="hab-nome" placeholder="Ex: Água, Leitura, Jejum..."></div>
+    <div class="field-group"><div class="field-label">Emoji (opcional)</div><input type="text" id="hab-emoji" placeholder="💧" maxlength="4" style="font-size:22px;text-align:center"></div>
+    <button class="btn-primary" onclick="salvarHabito()">Adicionar hábito</button>
+  </div>
+</div>
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script>
+// ═══════════════════════════════════════════
+//  DADOS & ESTADO
+// ═══════════════════════════════════════════
+const hoje = new Date();
+const hojeStr = isoDate(hoje);
+let calMonth = hoje.getMonth();
+let calYear = hoje.getFullYear();
+let currentScreen = 'home';
+let currentReflexaoPassagem = null;
+let editingMeta = null;
+
+function load(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
+function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+function isoDate(d) { return d.toISOString().split('T')[0]; }
+
+// ═══════════════════════════════════════════
+//  PLANO BÍBLICO — passagens temáticas
+// ═══════════════════════════════════════════
+const TEMAS = {
+  "Fé": [
+    { ref:"Hebreus 11:1-6", tema:"A essência da fé", texto:"Ora, a fé é o firme fundamento das coisas que se esperam e a prova das coisas que não se veem... (Hb 11:1-6 — abra sua Bíblia para a leitura completa)" },
+    { ref:"Romanos 10:17", tema:"Fé que vem pela Palavra", texto:"De sorte que a fé é pelo ouvir, e o ouvir pela palavra de Deus. (Rm 10:17)" },
+    { ref:"Marcos 9:23-24", tema:"Fé em meio à dúvida", texto:"Jesus disse: Se tu podes crer, tudo é possível ao que crê. E logo o pai do menino, clamando, disse com lágrimas: Creio, Senhor! Ajuda a minha incredulidade." },
+    { ref:"Tiago 2:14-17", tema:"Fé com obras", texto:"De que aproveita, irmãos meus, se alguém diz que tem fé, mas não tem obras? Pode essa fé salvá-lo? (Tg 2:14-17 — leitura completa em sua Bíblia)" },
+    { ref:"João 14:1", tema:"Confiança em Deus", texto:"Não se turbe o vosso coração; credes em Deus, crede também em mim." },
+  ],
+  "Ansiedade": [
+    { ref:"Mateus 6:25-34", tema:"Não vos preocupeis", texto:"Portanto, não vos preocupeis com o dia de amanhã, pois o amanhã cuidará de si mesmo. Basta a cada dia o seu próprio mal. (Mt 6:34)" },
+    { ref:"Filipenses 4:6-7", tema:"Paz que excede todo entendimento", texto:"Não andeis ansiosos de coisa alguma; em tudo, porém, sejam conhecidas, diante de Deus, as vossas petições... (Fp 4:6-7)" },
+    { ref:"Salmo 46", tema:"Deus é nosso refúgio", texto:"Deus é o nosso refúgio e força, socorro bem presente na angústia. (Sl 46:1)" },
+    { ref:"1 Pedro 5:7", tema:"Lançar o cuidado sobre Ele", texto:"Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós." },
+    { ref:"João 16:33", tema:"No mundo tereis tribulações", texto:"Disse-vos isso para que em mim tenhais paz. No mundo tereis tribulações; mas tende bom ânimo, eu venci o mundo." },
+  ],
+  "Disciplina": [
+    { ref:"1 Coríntios 9:24-27", tema:"Correio disciplinado", texto:"Não sabeis vós que os que correm no estádio, todos correm, mas um só leva o prêmio? Correi de tal maneira que o alcanceis. (1Co 9:24-27)" },
+    { ref:"Provérbios 25:16", tema:"Moderação e autocontrole", texto:"Se achares mel, come o quanto te baste, para que não te fartes demais e o vomites." },
+    { ref:"2 Timóteo 1:7", tema:"Espírito de poder e autodomínio", texto:"Porque Deus não nos deu espírito de covardia, mas de poder, de amor e de moderação." },
+    { ref:"Hebreus 12:11", tema:"A disciplina produz fruto", texto:"Nenhuma disciplina, no momento em que é aplicada, parece ser motivo de alegria, mas de tristeza; depois, no entanto, produz fruto pacífico de justiça." },
+    { ref:"Gálatas 5:22-23", tema:"Fruto do Espírito: domínio próprio", texto:"O fruto do Espírito, porém, é: amor, alegria, paz, longanimidade, benignidade, bondade, fidelidade, mansidão, domínio próprio." },
+  ],
+  "Sabedoria": [
+    { ref:"Tiago 1:5", tema:"Pedir sabedoria a Deus", texto:"Se algum de vós necessita de sabedoria, peça-a a Deus, que a todos dá liberalmente e nada lhes impropera; e ser-lhe-á concedida." },
+    { ref:"Provérbios 3:5-6", tema:"Confiar no Senhor", texto:"Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento. Reconhece-o em todos os teus caminhos, e ele endireitará as tuas veredas." },
+    { ref:"Provérbios 4:7", tema:"A sabedoria acima de tudo", texto:"O principal é a sabedoria; adquire pois a sabedoria; sim, com tudo o que possuis, adquire o entendimento." },
+    { ref:"Eclesiastes 1:1-11", tema:"Vaidade das vaidades", texto:"Vaidade de vaidades! diz o pregador; vaidade de vaidades! Tudo é vaidade. (Ec 1:2) — leitura completa de Ec 1:1-11" },
+  ],
+  "Propósito": [
+    { ref:"Jeremias 29:11", tema:"Os planos de Deus para você", texto:"Porque eu bem sei os pensamentos que tenho a vosso respeito, diz o Senhor; pensamentos de paz, e não de mal, para vos dar um futuro e uma esperança." },
+    { ref:"Romanos 8:28", tema:"Tudo coopera para o bem", texto:"E sabemos que todas as coisas cooperam para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito." },
+    { ref:"Efésios 2:10", tema:"Criados para boas obras", texto:"Porque somos feitura dele, criados em Cristo Jesus para as boas obras, as quais Deus de antemão preparou para que andássemos nelas." },
+    { ref:"Mateus 5:13-16", tema:"Sal da terra e luz do mundo", texto:"Vós sois o sal da terra... Vós sois a luz do mundo. (Mt 5:13-14) — leitura completa em Mt 5:13-16" },
+  ],
+  "Gratidão": [
+    { ref:"1 Tessalonicenses 5:18", tema:"Em tudo dai graças", texto:"Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco." },
+    { ref:"Salmo 100", tema:"Cantate ao Senhor com alegria", texto:"Cantai ao Senhor com alegria, todos os moradores da terra! Servi ao Senhor com alegria; apresentai-vos diante dele com júbilo. (Sl 100:1-2)" },
+    { ref:"Salmo 136:1", tema:"A misericórdia de Deus é eterna", texto:"Louvai ao Senhor, porque é bom, porque a sua misericórdia dura para sempre." },
+    { ref:"Lucas 17:11-19", tema:"O samaritano grato", texto:"Não foram dez purificados? Mas onde estão os nove? Não houve quem voltasse para dar glória a Deus, senão este estrangeiro? (Lc 17:17-18)" },
+  ],
+  "Descanso": [
+    { ref:"Mateus 11:28-30", tema:"Vinde a mim", texto:"Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei. Tomai sobre vós o meu jugo e aprendei de mim..." },
+    { ref:"Salmo 23", tema:"O Senhor é meu pastor", texto:"O Senhor é o meu pastor; nada me faltará. Ele me faz repousar em verdes pastos; guia-me mansamente a águas tranquilas. (Sl 23:1-2)" },
+    { ref:"Êxodo 20:8-11", tema:"O sábado como descanso", texto:"Lembra-te do dia do sábado para santificá-lo... (Êx 20:8-11 — leitura completa)" },
+  ],
+  "Coragem": [
+    { ref:"Josué 1:9", tema:"Sede forte e corajoso", texto:"Não to mandei eu? Sê forte e corajoso; não temas, nem te espantes, porque o Senhor, teu Deus, é contigo em qualquer lugar para onde fores." },
+    { ref:"Isaías 41:10", tema:"Não temas, pois sou contigo", texto:"Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus; eu te fortaleço, e te ajudo, e te sustento com a minha destra fiel." },
+    { ref:"Salmo 27:1", tema:"O Senhor é a minha luz", texto:"O Senhor é a minha luz e a minha salvação; a quem temerei? O Senhor é a força da minha vida; de quem me recearei?" },
+    { ref:"Filipenses 4:13", tema:"Tudo posso em Cristo", texto:"Posso tudo naquele que me fortalece." },
+  ],
+};
+
+const CHECKS_PADRAO = [
+  { id:'biblia', label:'Estudo bíblico', meta:'30 min', emoji:'📖' },
+  { id:'exercicio', label:'Exercício', meta:'30 min', emoji:'🏋️' },
+  { id:'agua', label:'Água', meta:'2000 ml', emoji:'💧' },
+  { id:'leitura', label:'Leitura', meta:'20 min', emoji:'📚' },
+  { id:'alimentacao', label:'Alimentação registrada', meta:'', emoji:'🥗' },
+  { id:'passos', label:'Passos', meta:'6000', emoji:'👟' },
+];
+
+// ═══════════════════════════════════════════
+//  NAVEGAÇÃO
+// ═══════════════════════════════════════════
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  const nb = document.getElementById('nav-' + screen);
+  if (nb) nb.classList.add('active');
+  currentScreen = screen;
+
+  if (screen === 'home') renderHome();
+  if (screen === 'biblia') renderBiblia();
+  if (screen === 'saude') renderSaude();
+  if (screen === 'metas') renderMetas();
+  if (screen === 'diario') renderDiario();
+  if (screen === 'habitos') renderHabitos();
+}
+
+// ═══════════════════════════════════════════
+//  MODAIS
+// ═══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-add-evento') {
+    document.getElementById('ev-data').value = hojeStr;
+    document.getElementById('ev-hora').value = '09:00';
+  }
+  if (id === 'modal-perfil') {
+    const p = load('perfil',{});
+    if (p.altura) document.getElementById('pf-altura').value = p.altura;
+    if (p.pesoIni) document.getElementById('pf-peso-ini').value = p.pesoIni;
+    if (p.pesoMeta) document.getElementById('pf-peso-meta').value = p.pesoMeta;
+    if (p.get) document.getElementById('pf-get').value = p.get;
+    if (p.metaCal) document.getElementById('pf-meta-cal').value = p.metaCal;
+  }
+  if (id === 'modal-add-meta') {
+    document.getElementById('meta-modal-title').textContent = 'Nova meta';
+    document.getElementById('meta-edit-id').value = '';
+    document.getElementById('meta-nome').value = '';
+    document.getElementById('meta-prazo').value = '';
+    document.getElementById('meta-pct').value = '0';
+    document.getElementById('meta-checklist').value = '';
+    document.getElementById('meta-cat').value = 'pessoal';
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+//  CALENDÁRIO
+// ═══════════════════════════════════════════
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS_SEMANA = ['D','S','T','Q','Q','S','S'];
+
+function renderCal() {
+  document.getElementById('cal-month').textContent = `${MESES[calMonth]} ${calYear}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  DIAS_SEMANA.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-head'; h.textContent = d;
+    grid.appendChild(h);
+  });
+  const primeiro = new Date(calYear, calMonth, 1).getDay();
+  const ultDia = new Date(calYear, calMonth+1, 0).getDate();
+  const eventos = load('eventos',[]);
+  const mesStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+
+  for (let i=0; i<primeiro; i++) {
+    const d = document.createElement('div'); d.className='cal-day other-month'; grid.appendChild(d);
+  }
+  for (let dia=1; dia<=ultDia; dia++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day';
+    d.textContent = dia;
+    const dStr = `${mesStr}-${String(dia).padStart(2,'0')}`;
+    if (dStr === hojeStr) d.classList.add('today');
+    const temEv = eventos.some(e => e.data === dStr);
+    if (temEv) d.classList.add('has-event');
+    d.onclick = () => filtrarDia(dStr, dia);
+    grid.appendChild(d);
+  }
+}
+
+function prevMonth() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCal(); }
+function nextMonth() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCal(); }
+
+function filtrarDia(dStr, dia) {
+  const eventos = load('eventos',[]).filter(e=>e.data===dStr);
+  const el = document.getElementById('agenda-hoje');
+  const head = document.querySelector('#screen-home .card:nth-child(2) .section-head h2');
+  if (head) head.textContent = dStr === hojeStr ? 'Hoje' : `Dia ${dia}/${calMonth+1}`;
+  renderAgendaLista(eventos, el);
+}
+
+// ═══════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════
+function renderHome() {
+  // saudação
+  const h = hoje.getHours();
+  let saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('home-greeting').textContent = `${saud}, Daniele ☀️`;
+  document.getElementById('home-date').textContent = hoje.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+
+  renderCal();
+
+  // agenda hoje
+  const eventos = load('eventos',[]).filter(e => e.data === hojeStr);
+  renderAgendaLista(eventos, document.getElementById('agenda-hoje'));
+
+  // prioridade
+  document.getElementById('prioridade-input').value = load('prioridade-'+hojeStr,'');
+
+  // bíblia home
+  const bibProgressos = load('biblia-progresso',{});
+  const passagemHoje = getPassagemHoje();
+  document.getElementById('home-biblia-ref').textContent = passagemHoje ? passagemHoje.ref : '—';
+  const reflexoesHoje = load('reflexoes',[]).find(r => r.data === hojeStr);
+  document.getElementById('home-biblia-check').textContent = reflexoesHoje ? '✅' : '→';
+
+  // checks
+  renderChecks();
+
+  // stats
+  const sd = load('saude-'+hojeStr, {});
+  document.getElementById('stat-cal').textContent = sd.calorias || '—';
+  document.getElementById('stat-passos').textContent = sd.passos || '—';
+  document.getElementById('stat-peso').textContent = sd.peso || '—';
+  document.getElementById('stat-agua').textContent = sd.agua || '—';
+
+  // hábitos progress
+  atualizarHabitosProgress();
+}
+
+function renderAgendaLista(eventos, el) {
+  if (!eventos.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p class="empty-text">Nenhum compromisso</p><p class="empty-sub">Toque em + para adicionar</p></div>';
+    return;
+  }
+  eventos.sort((a,b) => a.hora.localeCompare(b.hora));
+  el.innerHTML = eventos.map(e => `
+    <div class="agenda-item" onclick="deletarEvento('${e.id}')">
+      <div class="agenda-dot ${e.tipo}"></div>
+      <div class="agenda-time">${e.hora}</div>
+      <div class="agenda-info">
+        <div class="agenda-title">${e.titulo}</div>
+        ${e.local ? `<div class="agenda-local">📍 ${e.local}</div>` : ''}
+      </div>
+      <div style="font-size:11px;color:var(--warm-gray2);flex-shrink:0">hold p/ del.</div>
+    </div>
+  `).join('');
+
+  // hold to delete
+  el.querySelectorAll('.agenda-item').forEach(item => {
+    let timer;
+    item.addEventListener('touchstart', () => { timer = setTimeout(() => { item.click(); }, 800); });
+    item.addEventListener('touchend', () => clearTimeout(timer));
+    item.onclick = () => {};
+  });
+}
+
+function salvarPrioridade() {
+  save('prioridade-'+hojeStr, document.getElementById('prioridade-input').value);
+}
+
+function renderChecks() {
+  const checks = load('checks-'+hojeStr, {});
+  const lista = document.getElementById('check-lista');
+  // checks padrão + customizados
+  const customChecks = load('custom-checks', []);
+  const todos = [...CHECKS_PADRAO, ...customChecks];
+
+  lista.innerHTML = todos.map(c => {
+    const done = !!checks[c.id];
+    return `
+      <div class="check-row ${done?'done':''}" onclick="toggleCheck('${c.id}')">
+        <div class="check-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <div style="flex:1">
+          <div class="check-label">${c.emoji} ${c.label}</div>
+          ${c.meta ? `<div class="check-meta">${c.meta}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleCheck(id) {
+  const checks = load('checks-'+hojeStr, {});
+  checks[id] = !checks[id];
+  save('checks-'+hojeStr, checks);
+  renderChecks();
+  atualizarHabitosProgress();
+  if (id === 'biblia' && checks[id]) { goTo('biblia'); }
+}
+
+function atualizarHabitosProgress() {
+  const checks = load('checks-'+hojeStr, {});
+  const customChecks = load('custom-checks', []);
+  const total = CHECKS_PADRAO.length + customChecks.length;
+  const done = Object.values(checks).filter(Boolean).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  const bar = document.getElementById('habitos-progress');
+  const txt = document.getElementById('habitos-pct');
+  if (bar) bar.style.width = pct+'%';
+  if (txt) txt.textContent = `${done} de ${total} concluídos (${pct}%)`;
+}
+
+// ═══════════════════════════════════════════
+//  EVENTOS
+// ═══════════════════════════════════════════
+function salvarEvento() {
+  const titulo = document.getElementById('ev-titulo').value.trim();
+  if (!titulo) { toast('Adicione um título'); return; }
+  const eventos = load('eventos',[]);
+  eventos.push({
+    id: Date.now().toString(),
+    titulo,
+    data: document.getElementById('ev-data').value,
+    hora: document.getElementById('ev-hora').value,
+    tipo: document.getElementById('ev-tipo').value,
+    local: document.getElementById('ev-local').value.trim(),
+  });
+  save('eventos', eventos);
+  closeModal('modal-add-evento');
+  toast('Compromisso salvo ✓');
+  renderHome();
+}
+
+function deletarEvento(id) {
+  if (!confirm('Remover este compromisso?')) return;
+  save('eventos', load('eventos',[]).filter(e=>e.id!==id));
+  renderHome();
+  toast('Removido');
+}
+
+// ═══════════════════════════════════════════
+//  BÍBLIA
+// ═══════════════════════════════════════════
+function getPassagemHoje() {
+  const prog = load('biblia-progresso',{});
+  const temaAtual = load('biblia-tema-atual', Object.keys(TEMAS)[0]);
+  const passagens = TEMAS[temaAtual] || [];
+  if (!passagens.length) return null;
+  const idx = prog[temaAtual] || 0;
+  return { ...passagens[idx % passagens.length], tema_nome: temaAtual, idx, total: passagens.length };
+}
+
+function renderBiblia() {
+  const pc = document.getElementById('passagem-container');
+  const fa = document.getElementById('biblia-form-area');
+  const p = getPassagemHoje();
+
+  if (!p) { pc.innerHTML = '<div class="empty"><p class="empty-text">Selecione um tema</p></div>'; return; }
+
+  const reflexaoHoje = load('reflexoes',[]).find(r => r.data === hojeStr && r.ref === p.ref);
+
+  pc.innerHTML = `
+    <div class="passagem-box">
+      <div class="passagem-ref">${p.tema_nome} · ${p.idx+1}/${p.total}</div>
+      <div class="passagem-tema">${p.tema}</div>
+      <div class="passagem-ref" style="margin-top:4px;font-size:13px">${p.ref}</div>
+      <div class="passagem-texto" style="margin-top:12px">${p.texto}</div>
+      <div class="passagem-meta">
+        <span class="pill pill-olive">⏱ 30 minutos</span>
+        ${reflexaoHoje ? '<span class="pill pill-olive">✅ Concluída hoje</span>' : ''}
+      </div>
+    </div>
+  `;
+
+  if (reflexaoHoje) {
+    fa.innerHTML = `
+      <div class="card">
+        <div class="card-subtitle">Sua reflexão de hoje</div>
+        <div class="card-title" style="font-size:15px;margin-bottom:8px">📖 ${reflexaoHoje.ref}</div>
+        <div style="font-size:13px;color:var(--warm-gray);margin-bottom:8px"><strong>Entendimento:</strong><br>${reflexaoHoje.entendi}</div>
+        <div style="font-size:13px;color:var(--warm-gray);margin-bottom:8px"><strong>Aplicação:</strong><br>${reflexaoHoje.aplico}</div>
+        ${reflexaoHoje.oracao ? `<div style="font-size:13px;color:var(--warm-gray)"><strong>Oração:</strong><br>${reflexaoHoje.oracao}</div>` : ''}
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn-sm btn-outline" onclick="proximaPassagem()">Próxima passagem →</button>
+        </div>
+      </div>
+    `;
+  } else {
+    fa.innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn-primary" onclick="abrirReflexao('${p.ref}')">📝 Registrar reflexão</button>
+      </div>
+    `;
+  }
+
+  // Temas
+  const tl = document.getElementById('temas-lista');
+  tl.innerHTML = Object.keys(TEMAS).map(t => {
+    const ativo = t === load('biblia-tema-atual', Object.keys(TEMAS)[0]);
+    return `<button class="pill ${ativo?'pill-olive':'pill-gold'}" onclick="selecionarTema('${t}')">${t}</button>`;
+  }).join('');
+}
+
+function abrirReflexao(ref) {
+  currentReflexaoPassagem = ref;
+  document.getElementById('modal-reflexao-ref').textContent = '📖 ' + ref;
+  document.getElementById('ref-entendi').value = '';
+  document.getElementById('ref-aplico').value = '';
+  document.getElementById('ref-oracao').value = '';
+  openModal('modal-reflexao');
+}
+
+function salvarReflexao() {
+  const entendi = document.getElementById('ref-entendi').value.trim();
+  const aplico = document.getElementById('ref-aplico').value.trim();
+  if (!entendi) { toast('Escreva seu entendimento'); return; }
+  const reflexoes = load('reflexoes',[]);
+  reflexoes.push({
+    id: Date.now().toString(),
+    data: hojeStr,
+    ref: currentReflexaoPassagem,
+    entendi,
+    aplico,
+    oracao: document.getElementById('ref-oracao').value.trim(),
+  });
+  save('reflexoes', reflexoes);
+
+  // marcar check
+  const checks = load('checks-'+hojeStr, {});
+  checks['biblia'] = true;
+  save('checks-'+hojeStr, checks);
+
+  closeModal('modal-reflexao');
+  toast('Reflexão salva ✓ 🙏');
+  renderBiblia();
+}
+
+function proximaPassagem() {
+  const temaAtual = load('biblia-tema-atual', Object.keys(TEMAS)[0]);
+  const prog = load('biblia-progresso',{});
+  const passagens = TEMAS[temaAtual] || [];
+  prog[temaAtual] = ((prog[temaAtual]||0) + 1) % passagens.length;
+  save('biblia-progresso', prog);
+  renderBiblia();
+  toast('Próxima passagem carregada');
+}
+
+function selecionarTema(t) {
+  save('biblia-tema-atual', t);
+  renderBiblia();
+  toast('Tema: ' + t);
+}
+
+function toggleHistoricoBiblia() {
+  const el = document.getElementById('historico-biblia');
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    const reflexoes = load('reflexoes',[]).reverse();
+    if (!reflexoes.length) { el.innerHTML = '<p style="font-size:13px;color:var(--warm-gray2)">Nenhuma reflexão ainda.</p>'; return; }
+    el.innerHTML = reflexoes.map(r => `
+      <div class="diario-item" style="margin-bottom:10px">
+        <div class="diario-date">${r.data} · ${r.ref}</div>
+        <div class="diario-text">${r.entendi}</div>
+        ${r.aplico ? `<div style="font-size:12px;color:var(--warm-gray);margin-top:6px">→ ${r.aplico}</div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════
+//  SAÚDE
+// ═══════════════════════════════════════════
+function renderSaude() {
+  document.getElementById('saude-date').textContent = hoje.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+  const p = load('perfil',{});
+  document.getElementById('p-altura').textContent = p.altura || '—';
+  document.getElementById('p-peso-atual').textContent = p.pesoAtual || p.pesoIni || '—';
+  document.getElementById('p-peso-meta').textContent = p.pesoMeta || '—';
+  document.getElementById('p-get').textContent = p.get || '—';
+
+  // IMC
+  if (p.altura && (p.pesoAtual || p.pesoIni)) {
+    const peso = parseFloat(p.pesoAtual || p.pesoIni);
+    const alt = parseFloat(p.altura)/100;
+    const imc = (peso/(alt*alt)).toFixed(1);
+    let cls = imc < 18.5 ? 'Abaixo do peso' : imc < 25 ? 'Peso normal' : imc < 30 ? 'Sobrepeso' : 'Obesidade';
+    document.getElementById('imc-area').innerHTML = `<div style="font-size:13px;color:var(--warm-gray)">IMC atual: <strong>${imc}</strong> — ${cls}</div>`;
+  }
+
+  // Carregar registro do dia
+  const sd = load('saude-'+hojeStr, {});
+  if (sd.calorias) document.getElementById('s-calorias').value = sd.calorias;
+  if (sd.proteina) document.getElementById('s-proteina').value = sd.proteina;
+  if (sd.agua) document.getElementById('s-agua').value = sd.agua;
+  if (sd.passos) document.getElementById('s-passos').value = sd.passos;
+  if (sd.peso) document.getElementById('s-peso').value = sd.peso;
+  if (sd.sono) document.getElementById('s-sono').value = sd.sono;
+  if (sd.obs) document.getElementById('s-obs').value = sd.obs;
+
+  // Déficit
+  atualizarDeficit();
+
+  // Treino checks via dataset
+  const treinoChecks = document.querySelectorAll('#treino-checks .check-row');
+  const treinos = sd.treinos || [];
+  treinoChecks.forEach(row => {
+    const label = row.querySelector('.check-label').textContent.trim();
+    if (treinos.includes(label)) row.classList.add('done');
+    row.onclick = () => {
+      row.classList.toggle('done');
+      salvarSaude();
+    };
+  });
+
+  // Histórico peso
+  renderHistoricoPeso();
+}
+
+function setHumor(humor, btn) {
+  document.querySelectorAll('#humor-row button').forEach(b => b.style.borderColor='var(--cream3)');
+  btn.style.borderColor = 'var(--olive)';
+  const sd = load('saude-'+hojeStr,{});
+  sd.humor = humor;
+  save('saude-'+hojeStr, sd);
+}
+
+function salvarSaude() {
+  const treinos = [];
+  document.querySelectorAll('#treino-checks .check-row.done').forEach(r => {
+    treinos.push(r.querySelector('.check-label').textContent.trim());
+  });
+  const sd = {
+    calorias: document.getElementById('s-calorias').value,
+    proteina: document.getElementById('s-proteina').value,
+    agua: document.getElementById('s-agua').value,
+    passos: document.getElementById('s-passos').value,
+    peso: document.getElementById('s-peso').value,
+    sono: document.getElementById('s-sono').value,
+    obs: document.getElementById('s-obs').value,
+    treinos,
+  };
+  save('saude-'+hojeStr, sd);
+
+  // atualiza peso no perfil
+  if (sd.peso) {
+    const p = load('perfil',{});
+    p.pesoAtual = sd.peso;
+    save('perfil', p);
+  }
+
+  // atualiza stats home
+  document.getElementById('stat-cal').textContent = sd.calorias || '—';
+  document.getElementById('stat-passos').textContent = sd.passos || '—';
+  document.getElementById('stat-peso').textContent = sd.peso || '—';
+  document.getElementById('stat-agua').textContent = sd.agua || '—';
+
+  // check alimentação
+  if (sd.calorias) {
+    const checks = load('checks-'+hojeStr, {});
+    checks['alimentacao'] = true;
+    save('checks-'+hojeStr, checks);
+  }
+  if (sd.treinos && sd.treinos.length) {
+    const checks = load('checks-'+hojeStr, {});
+    checks['exercicio'] = true;
+    save('checks-'+hojeStr, checks);
+  }
+  if (sd.agua && parseFloat(sd.agua) >= 2000) {
+    const checks = load('checks-'+hojeStr, {});
+    checks['agua'] = true;
+    save('checks-'+hojeStr, checks);
+  }
+  if (sd.passos && parseFloat(sd.passos) >= 6000) {
+    const checks = load('checks-'+hojeStr, {});
+    checks['passos'] = true;
+    save('checks-'+hojeStr, checks);
+  }
+
+  atualizarDeficit();
+}
+
+function atualizarDeficit() {
+  const p = load('perfil',{});
+  const sd = load('saude-'+hojeStr,{});
+  const box = document.getElementById('deficit-box');
+  if (!box) return;
+  if (p.metaCal && sd.calorias) {
+    const get = parseFloat(p.get || p.metaCal || 2000);
+    const cal = parseFloat(sd.calorias);
+    const diff = get - cal;
+    box.innerHTML = diff > 0
+      ? `<div style="color:var(--olive);font-weight:600">Déficit: ${diff} kcal abaixo da meta 🎯</div>`
+      : `<div style="color:var(--orange-soft);font-weight:600">Superávit: +${Math.abs(diff)} kcal acima da meta</div>`;
+  } else if (sd.calorias) {
+    box.innerHTML = `<div style="color:var(--warm-gray);font-size:13px">Calorias registradas: ${sd.calorias} kcal — <span onclick="openModal('modal-perfil')" style="color:var(--olive);text-decoration:underline">configure seu GET</span></div>`;
+  } else {
+    box.innerHTML = '';
+  }
+}
+
+function renderHistoricoPeso() {
+  const el = document.getElementById('peso-historico');
+  const registros = [];
+  for (let i=29; i>=0; i--) {
+    const d = new Date(hoje); d.setDate(d.getDate()-i);
+    const ds = isoDate(d);
+    const sd = load('saude-'+ds, {});
+    if (sd.peso) registros.push({ data: ds.slice(5), peso: parseFloat(sd.peso) });
+  }
+  if (!registros.length) { el.innerHTML = '<p style="font-size:13px;color:var(--warm-gray2)">Nenhum registro ainda. Registre seu peso diariamente.</p>'; return; }
+  const max = Math.max(...registros.map(r=>r.peso));
+  const min = Math.min(...registros.map(r=>r.peso));
+  el.innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:8px">
+      ${registros.map(r => {
+        const h = max === min ? 50 : ((r.peso-min)/(max-min))*70+10;
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div title="${r.peso}kg" style="width:100%;height:${h}px;background:var(--olive);border-radius:3px 3px 0 0;opacity:0.8"></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between">
+      <span style="font-size:11px;color:var(--warm-gray2)">Mín: ${min}kg</span>
+      <span style="font-size:11px;color:var(--warm-gray2)">Máx: ${max}kg</span>
+      <span style="font-size:11px;color:var(--warm-gray2)">Atual: ${registros[registros.length-1].peso}kg</span>
+    </div>
+  `;
+}
+
+function salvarPerfil() {
+  const p = {
+    altura: document.getElementById('pf-altura').value,
+    pesoIni: document.getElementById('pf-peso-ini').value,
+    pesoMeta: document.getElementById('pf-peso-meta').value,
+    get: document.getElementById('pf-get').value,
+    metaCal: document.getElementById('pf-meta-cal').value,
+  };
+  save('perfil', p);
+  closeModal('modal-perfil');
+  toast('Perfil salvo ✓');
+  renderSaude();
+}
+
+// ═══════════════════════════════════════════
+//  METAS
+// ═══════════════════════════════════════════
+const CAT_CORES = {
+  pessoal:'pill-olive', saude:'pill-gold', espiritual:'pill-blue',
+  profissional:'pill-orange', financeiro:'pill-gold', outro:'pill-blue'
+};
+
+function renderMetas() {
+  const metas = load('metas',[]);
+  const el = document.getElementById('metas-lista');
+  if (!metas.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><p class="empty-text">Nenhuma meta ainda</p><p class="empty-sub">Toque em + Meta para começar</p></div>';
+    return;
+  }
+  el.innerHTML = metas.map(m => {
+    const chks = m.checklist ? m.checklist.split('\n').filter(Boolean) : [];
+    const donChks = m.checksDone || {};
+    const doneCount = Object.values(donChks).filter(Boolean).length;
+    const pct = m.pct || 0;
+    return `
+      <div class="meta-item">
+        <div class="meta-header">
+          <div>
+            <span class="pill ${CAT_CORES[m.cat]||'pill-olive'}" style="margin:0 0 6px 0">${m.cat||'pessoal'}</span>
+            <div class="meta-nome">${m.nome}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <span class="meta-pct">${pct}%</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn-sm btn-outline" onclick="editarMeta('${m.id}')">Editar</button>
+              <button class="btn-sm btn-outline" style="color:var(--orange-soft)" onclick="deletarMeta('${m.id}')">Del</button>
+            </div>
+          </div>
+        </div>
+        ${m.prazo ? `<div class="meta-prazo">📅 ${m.prazo}</div>` : ''}
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        ${chks.length ? `
+          <div style="margin-top:10px">
+            ${chks.map((c,i) => `
+              <div class="check-row ${donChks[i]?'done':''}" onclick="toggleMetaCheck('${m.id}',${i})">
+                <div class="check-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+                <div class="check-label" style="font-size:13px">${c.replace(/^[-•*]\s*/,'')}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function salvarMeta() {
+  const nome = document.getElementById('meta-nome').value.trim();
+  if (!nome) { toast('Adicione um nome'); return; }
+  const metas = load('metas',[]);
+  const editId = document.getElementById('meta-edit-id').value;
+  const dados = {
+    nome,
+    prazo: document.getElementById('meta-prazo').value,
+    pct: parseInt(document.getElementById('meta-pct').value)||0,
+    checklist: document.getElementById('meta-checklist').value.trim(),
+    cat: document.getElementById('meta-cat').value,
+  };
+  if (editId) {
+    const idx = metas.findIndex(m=>m.id===editId);
+    if (idx>=0) { metas[idx] = { ...metas[idx], ...dados }; }
+  } else {
+    metas.push({ id: Date.now().toString(), checksDone:{}, ...dados });
+  }
+  save('metas', metas);
+  closeModal('modal-add-meta');
+  toast(editId ? 'Meta atualizada ✓' : 'Meta criada ✓');
+  renderMetas();
+}
+
+function editarMeta(id) {
+  const metas = load('metas',[]);
+  const m = metas.find(x=>x.id===id);
+  if (!m) return;
+  document.getElementById('meta-modal-title').textContent = 'Editar meta';
+  document.getElementById('meta-edit-id').value = id;
+  document.getElementById('meta-nome').value = m.nome;
+  document.getElementById('meta-prazo').value = m.prazo||'';
+  document.getElementById('meta-pct').value = m.pct||0;
+  document.getElementById('meta-checklist').value = m.checklist||'';
+  document.getElementById('meta-cat').value = m.cat||'pessoal';
+  openModal('modal-add-meta');
+}
+
+function deletarMeta(id) {
+  if (!confirm('Remover esta meta?')) return;
+  save('metas', load('metas',[]).filter(m=>m.id!==id));
+  toast('Meta removida');
+  renderMetas();
+}
+
+function toggleMetaCheck(metaId, idx) {
+  const metas = load('metas',[]);
+  const m = metas.find(x=>x.id===metaId);
+  if (!m) return;
+  if (!m.checksDone) m.checksDone = {};
+  m.checksDone[idx] = !m.checksDone[idx];
+  // auto pct
+  const chks = m.checklist ? m.checklist.split('\n').filter(Boolean) : [];
+  if (chks.length) m.pct = Math.round((Object.values(m.checksDone).filter(Boolean).length/chks.length)*100);
+  save('metas', metas);
+  renderMetas();
+}
+
+// ═══════════════════════════════════════════
+//  DIÁRIO
+// ═══════════════════════════════════════════
+function renderDiario() {
+  const notas = load('diario',[]).reverse();
+  const el = document.getElementById('diario-lista');
+  if (!notas.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><p class="empty-text">Nenhuma nota ainda</p><p class="empty-sub">Solte o que está pensando</p></div>';
+    return;
+  }
+  el.innerHTML = notas.map(n => {
+    const tags = (n.texto.match(/#\w+/g)||[]);
+    const tagHtml = tags.map(t => `<span class="pill pill-blue" style="font-size:10px;padding:2px 8px">${t}</span>`).join('');
+    const textoLimpo = n.texto;
+    return `
+      <div class="diario-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="diario-date">${n.data} ${n.hora||''}</div>
+          <button onclick="deletarDiario('${n.id}')" style="background:none;border:none;color:var(--warm-gray2);font-size:16px;cursor:pointer">×</button>
+        </div>
+        <div class="diario-text">${textoLimpo}</div>
+        ${tagHtml ? `<div class="diario-tags">${tagHtml}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function salvarDiario() {
+  const texto = document.getElementById('diario-texto').value.trim();
+  if (!texto) { toast('Escreva algo'); return; }
+  const notas = load('diario',[]);
+  notas.push({
+    id: Date.now().toString(),
+    data: hojeStr,
+    hora: hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    texto,
+  });
+  save('diario', notas);
+  document.getElementById('diario-texto').value = '';
+  closeModal('modal-add-diario');
+  toast('Nota salva ✓');
+  renderDiario();
+}
+
+function deletarDiario(id) {
+  if (!confirm('Remover esta nota?')) return;
+  save('diario', load('diario',[]).filter(n=>n.id!==id));
+  renderDiario();
+}
+
+// ═══════════════════════════════════════════
+//  HÁBITOS
+// ═══════════════════════════════════════════
+const DIAS_INICIAIS = ['D','S','T','Q','Q','S','S'];
+
+function renderHabitos() {
+  const habitos = load('habitos', [
+    { id:'biblia', nome:'Bíblia', emoji:'📖' },
+    { id:'exercicio', nome:'Exercício', emoji:'🏋️' },
+    { id:'leitura', nome:'Leitura', emoji:'📚' },
+    { id:'agua', nome:'Água 2L', emoji:'💧' },
+  ]);
+
+  // Labels dos últimos 7 dias
+  const ultimos7 = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date(hoje); d.setDate(d.getDate()-i);
+    ultimos7.push(d);
+  }
+
+  const sl = document.getElementById('semana-labels');
+  sl.innerHTML = ultimos7.map(d => `<div style="font-size:10px;color:var(--warm-gray2);font-weight:500;width:26px;text-align:center">${DIAS_INICIAIS[d.getDay()]}<br>${d.getDate()}</div>`).join('');
+
+  const hl = document.getElementById('habitos-lista');
+  hl.innerHTML = habitos.map(h => {
+    const dots = ultimos7.map(d => {
+      const ds = isoDate(d);
+      const checks = load('checks-'+ds,{});
+      const done = !!checks[h.id];
+      return `<div class="habit-dot ${done?'done':''}" onclick="toggleHabitDia('${h.id}','${ds}',this)">${done?'✓':''}</div>`;
+    }).join('');
+    // streak
+    let streak = 0;
+    for (let i=0; i<30; i++) {
+      const d = new Date(hoje); d.setDate(d.getDate()-i);
+      const checks = load('checks-'+isoDate(d),{});
+      if (checks[h.id]) streak++; else break;
+    }
+    return `
+      <div class="habit-row">
+        <div class="habit-name">${h.emoji} ${h.nome}</div>
+        <div class="habit-dots">${dots}</div>
+        <div class="habit-streak">${streak>0?'🔥'+streak:''}</div>
+        <button onclick="deletarHabito('${h.id}')" style="background:none;border:none;color:var(--warm-gray2);font-size:14px;cursor:pointer;padding:4px">×</button>
+      </div>
+    `;
+  }).join('');
+
+  // Streak geral
+  const sl2 = document.getElementById('streak-lista');
+  sl2.innerHTML = habitos.map(h => {
+    let streak = 0;
+    for (let i=0; i<90; i++) {
+      const d = new Date(hoje); d.setDate(d.getDate()-i);
+      const checks = load('checks-'+isoDate(d),{});
+      if (checks[h.id]) streak++; else break;
+    }
+    return `<div class="check-row" style="cursor:default">
+      <div style="font-size:20px">${h.emoji}</div>
+      <div class="check-label">${h.nome}</div>
+      <div style="font-size:14px;font-weight:600;color:${streak>0?'var(--gold)':'var(--warm-gray2)'}">
+        ${streak>0?'🔥 '+streak+' dias':'-'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHabitDia(habId, ds, el) {
+  const checks = load('checks-'+ds,{});
+  checks[habId] = !checks[habId];
+  save('checks-'+ds, checks);
+  el.classList.toggle('done');
+  el.textContent = el.classList.contains('done') ? '✓' : '';
+  renderHabitos();
+}
+
+function salvarHabito() {
+  const nome = document.getElementById('hab-nome').value.trim();
+  if (!nome) { toast('Adicione um nome'); return; }
+  const habitos = load('habitos', [
+    { id:'biblia', nome:'Bíblia', emoji:'📖' },
+    { id:'exercicio', nome:'Exercício', emoji:'🏋️' },
+    { id:'leitura', nome:'Leitura', emoji:'📚' },
+    { id:'agua', nome:'Água 2L', emoji:'💧' },
+  ]);
+  const emoji = document.getElementById('hab-emoji').value || '⭐';
+  const id = 'hab_' + Date.now();
+  habitos.push({ id, nome, emoji });
+  save('habitos', habitos);
+
+  // Adicionar também nos checks padrão
+  const customChecks = load('custom-checks',[]);
+  customChecks.push({ id, label: nome, meta:'', emoji });
+  save('custom-checks', customChecks);
+
+  document.getElementById('hab-nome').value='';
+  document.getElementById('hab-emoji').value='';
+  closeModal('modal-add-habito');
+  toast('Hábito adicionado ✓');
+  renderHabitos();
+}
+
+function deletarHabito(id) {
+  if (['biblia','exercicio','leitura','agua'].includes(id)) { toast('Hábito padrão — não pode remover'); return; }
+  if (!confirm('Remover este hábito?')) return;
+  let habitos = load('habitos',[]);
+  habitos = habitos.filter(h=>h.id!==id);
+  save('habitos', habitos);
+  let cc = load('custom-checks',[]);
+  cc = cc.filter(c=>c.id!==id);
+  save('custom-checks', cc);
+  toast('Hábito removido');
+  renderHabitos();
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => document.getElementById('splash').style.display='none', 500);
+  }, 1400);
+  renderHome();
+});
+
+// Roda quando muda de aba
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && currentScreen === 'saude') renderSaude();
+});
+</script>
+</body>
+</html>
